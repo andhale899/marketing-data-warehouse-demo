@@ -1,0 +1,207 @@
+version: 2
+
+# Semantic layer: every business metric is defined once here, on top of the fact tables.
+# Query with MetricFlow, e.g.  mf query --metrics revenue,roas --group-by metric_time__month,channel
+# The rpt_ tables in models/reporting serve the same definitions to the dashboard.
+
+models:
+  - name: metricflow_time_spine
+    description: One row per day; the calendar the semantic layer joins metrics to.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+        data_tests: [unique, not_null]
+
+semantic_models:
+  - name: channel_performance
+    description: Daily sales and ad spend per marketing channel.
+    model: ref('fct_channel_daily')
+    defaults:
+      agg_time_dimension: report_date
+    entities:
+      - name: channel_day
+        type: primary
+        expr: "concat(cast(report_date as string), '|', channel)"
+    dimensions:
+      - name: report_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: channel
+        type: categorical
+      - name: is_paid_channel
+        type: categorical
+    measures:
+      - name: revenue_total
+        agg: sum
+        expr: revenue
+      - name: orders_total
+        agg: sum
+        expr: orders
+      - name: gross_margin_total
+        agg: sum
+        expr: gross_margin
+      - name: ad_spend_total
+        agg: sum
+        expr: spend
+      - name: ad_clicks_total
+        agg: sum
+        expr: clicks
+      - name: ad_impressions_total
+        agg: sum
+        expr: impressions
+      - name: new_customers_total
+        agg: sum
+        expr: new_customers
+
+  - name: website_funnel
+    description: Daily website sessions by funnel step, channel and browser.
+    model: ref('fct_funnel_daily')
+    defaults:
+      agg_time_dimension: report_date
+    entities:
+      - name: funnel_day
+        type: primary
+        expr: "concat(cast(report_date as string), '|', channel, '|', browser)"
+    dimensions:
+      - name: report_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: channel
+        type: categorical
+      - name: browser
+        type: categorical
+    measures:
+      - name: sessions_total
+        agg: sum
+        expr: sessions
+      - name: product_view_sessions_total
+        agg: sum
+        expr: sessions_viewed_product
+      - name: cart_sessions_total
+        agg: sum
+        expr: sessions_added_to_cart
+      - name: purchase_sessions_total
+        agg: sum
+        expr: sessions_purchased
+
+metrics:
+  - name: revenue
+    label: Revenue
+    description: Revenue from completed sales (cancelled and returned items excluded).
+    type: simple
+    type_params:
+      measure: revenue_total
+  - name: orders
+    label: Orders
+    description: Number of orders with at least one completed sale.
+    type: simple
+    type_params:
+      measure: orders_total
+  - name: gross_margin
+    label: Gross margin
+    description: Revenue minus product cost.
+    type: simple
+    type_params:
+      measure: gross_margin_total
+  - name: ad_spend
+    label: Ad spend
+    description: Spend on Google Ads and Meta Ads.
+    type: simple
+    type_params:
+      measure: ad_spend_total
+  - name: ad_clicks
+    label: Ad clicks
+    type: simple
+    type_params:
+      measure: ad_clicks_total
+  - name: ad_impressions
+    label: Ad impressions
+    type: simple
+    type_params:
+      measure: ad_impressions_total
+  - name: new_customers
+    label: New customers
+    description: Customers placing their first order.
+    type: simple
+    type_params:
+      measure: new_customers_total
+  - name: aov
+    label: Average order value
+    description: Revenue divided by orders.
+    type: ratio
+    type_params:
+      numerator: revenue
+      denominator: orders
+  - name: margin_pct
+    label: Gross margin %
+    description: Gross margin divided by revenue.
+    type: ratio
+    type_params:
+      numerator: gross_margin
+      denominator: revenue
+  - name: roas
+    label: ROAS
+    description: Revenue divided by ad spend.
+    type: ratio
+    type_params:
+      numerator: revenue
+      denominator: ad_spend
+  - name: cost_per_order
+    label: Cost per order
+    description: Ad spend divided by orders.
+    type: ratio
+    type_params:
+      numerator: ad_spend
+      denominator: orders
+  - name: cost_per_new_customer
+    label: Cost per new customer
+    description: Ad spend divided by new customers.
+    type: ratio
+    type_params:
+      numerator: ad_spend
+      denominator: new_customers
+  - name: cpc
+    label: Cost per click
+    type: ratio
+    type_params:
+      numerator: ad_spend
+      denominator: ad_clicks
+  - name: ctr
+    label: Click-through rate
+    type: ratio
+    type_params:
+      numerator: ad_clicks
+      denominator: ad_impressions
+  - name: sessions
+    label: Sessions
+    type: simple
+    type_params:
+      measure: sessions_total
+  - name: purchase_sessions
+    label: Sessions with a purchase
+    type: simple
+    type_params:
+      measure: purchase_sessions_total
+  - name: cart_sessions
+    label: Sessions with add to cart
+    type: simple
+    type_params:
+      measure: cart_sessions_total
+  - name: session_conversion_rate
+    label: Session conversion rate
+    description: Share of sessions that end in a purchase.
+    type: ratio
+    type_params:
+      numerator: purchase_sessions
+      denominator: sessions
+  - name: cart_to_purchase_rate
+    label: Cart to purchase rate
+    description: Share of sessions with a cart that end in a purchase.
+    type: ratio
+    type_params:
+      numerator: purchase_sessions
+      denominator: cart_sessions

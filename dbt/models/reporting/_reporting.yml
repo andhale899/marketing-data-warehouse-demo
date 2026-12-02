@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: rpt_periods
+    description: Reporting periods (last 30 days, 90 days, 12 months) anchored on the last day with data.
+    columns:
+      - name: period
+        data_tests: [unique, not_null]
+  - name: rpt_kpi_period
+    description: Headline numbers per period with ratios (AOV, margin, ROAS, cost per order) and change vs the previous period.
+    columns:
+      - name: period
+        data_tests: [unique, not_null]
+      - name: revenue
+        data_tests: [not_null]
+  - name: rpt_monthly
+    description: Monthly trend of revenue, orders, margin, ad spend and ROAS.
+    columns:
+      - name: month
+        data_tests: [unique, not_null]
+  - name: rpt_channel_period
+    description: Revenue, spend, ROAS and new customers per period and marketing channel.
+    columns:
+      - name: channel
+        data_tests: [not_null]
+  - name: rpt_campaign_period
+    description: Spend, clicks, CPC and CTR per period and ad campaign.
+  - name: rpt_funnel_period
+    description: Sessions reaching each funnel step per period.
+    columns:
+      - name: sessions
+        data_tests: [not_null]
+  - name: rpt_category_period
+    description: Sales, margin and return rate per period and product category.
+  - name: rpt_customer_period
+    description: Revenue, orders and customers per period, country and customer type.

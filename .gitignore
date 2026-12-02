@@ -5,3 +5,4 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 *.json.key
+dbt/.user.yml

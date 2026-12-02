@@ -47,6 +47,29 @@ Store data (orders, products, customers, web events)   Google Ads + Meta Ads
 | `fct_campaign_daily` | day x campaign | campaign spend, clicks, CTR, CPC |
 | `fct_funnel_daily` | day x channel x browser | product view -> cart -> purchase |
 
+## Semantic layer
+
+Every business metric is defined once in `dbt/models/semantic/_semantic_layer.yml` (dbt semantic models and metrics, read by MetricFlow): revenue, orders, gross margin, AOV, margin %, ad spend, ROAS, cost per order, cost per new customer, CPC, CTR, sessions and conversion rates. Ratios are declared as ratios, so they stay correct at any grain.
+
+```bash
+pip install dbt-metricflow
+cd dbt && mf query --metrics revenue,roas,aov --group-by metric_time__month,channel
+```
+
+## Reporting layer
+
+The dashboard reads small, ready-made tables in the `reporting` dataset. Periods (last 30 days, 90 days, 12 months) and ratios are calculated in the warehouse, so the BI tool only displays numbers and every tool shows the same figures.
+
+| Model | Grain | Used for |
+|---|---|---|
+| `rpt_kpi_period` | period | headline numbers and change vs the previous period |
+| `rpt_monthly` | month | trends of revenue, margin, spend, ROAS |
+| `rpt_channel_period` | period x channel | channel comparison, ROAS, cost per order |
+| `rpt_campaign_period` | period x campaign | campaign spend, CPC, CTR |
+| `rpt_funnel_period` | period x funnel step | sessions -> product view -> cart -> purchase |
+| `rpt_category_period` | period x category | sales, margin and return rate by category |
+| `rpt_customer_period` | period x country x customer type | new vs returning, countries |
+
 ## Run it yourself
 
 ```bash

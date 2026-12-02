@@ -17,3 +17,10 @@ models:
       +schema: marts
       # Tables only: the BigQuery sandbox has no DML, so no incremental merges.
       +materialized: table
+    reporting:
+      # Dashboard-ready tables: periods and ratios are calculated here, not in the BI tool.
+      +schema: reporting
+      +materialized: table
+    semantic:
+      +schema: marts
+      +materialized: table
