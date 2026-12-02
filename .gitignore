@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+*.json.key

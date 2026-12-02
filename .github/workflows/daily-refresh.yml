@@ -1,0 +1,55 @@
+name: Daily refresh
+
+# GitHub limits this respects:
+# - Minutes: public repos get free standard-runner minutes; one run is ~3-5 min, once a day.
+# - Runaway jobs: hard 20-minute timeout, and never two runs at once (concurrency below).
+# - Inactivity: GitHub switches off scheduled workflows after 60 days without repo activity;
+#   the last step re-enables this workflow through the API, so it keeps running with no commits.
+# BigQuery sandbox limits (1 TB queries / 10 GB storage a month): each run scans well under 1 GB.
+on:
+  schedule:
+    - cron: "17 6 * * *"   # 06:17 UTC daily (off the busy top of the hour)
+  workflow_dispatch: {}
+
+# Never run two refreshes at once; a manual run waits for the scheduled one.
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write    # keep-alive step below
+  id-token: write   # keyless login to Google Cloud
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Load ad platform data
+        run: python extract_load/generate_ads_data.py
+
+      - name: Build and test models
+        run: dbt build --project-dir dbt --profiles-dir dbt
+
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-refresh.yml/enable"

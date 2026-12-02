@@ -1,0 +1,19 @@
+name: marketing_dw
+version: "1.0.0"
+config-version: 2
+profile: marketing_dw
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  marketing_dw:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      # Tables only: the BigQuery sandbox has no DML, so no incremental merges.
+      +materialized: table

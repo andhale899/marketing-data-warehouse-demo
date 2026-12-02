@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_order_items
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: revenue
+        data_tests: [not_null]
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: acquisition_channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Paid Search', 'Display', 'Paid Social', 'Email', 'Organic']
+  - name: stg_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+  - name: stg_web_events
+    columns:
+      - name: event_id
+        data_tests: [not_null]
+  - name: stg_ad_spend
+    columns:
+      - name: spend
+        data_tests: [not_null]
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Paid Search', 'Display', 'Paid Social']

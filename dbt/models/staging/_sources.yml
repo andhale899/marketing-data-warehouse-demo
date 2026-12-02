@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: store
+    description: Online store backend (orders, products, customers, web events). Google's public synthetic "thelook" store, regenerated daily.
+    database: bigquery-public-data
+    schema: thelook_ecommerce
+    tables:
+      - name: order_items
+      - name: users
+      - name: products
+      - name: events
+
+  - name: ads
+    description: Ad platform exports loaded by extract_load/generate_ads_data.py (synthetic).
+    database: "{{ env_var('GCP_PROJECT') }}"
+    schema: raw_ads
+    tables:
+      - name: google_ads_campaign_stats
+      - name: meta_ads_insights
