@@ -15,7 +15,7 @@ sources:
   - name: ads
     description: Ad platform exports loaded by extract_load/generate_ads_data.py (synthetic).
     database: "{{ env_var('GCP_PROJECT') }}"
-    schema: raw_ads
+    schema: test_raw_ads
     tables:
       - name: google_ads_campaign_stats
       - name: meta_ads_insights

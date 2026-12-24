@@ -3,6 +3,6 @@
     {%- if custom_schema_name is none -%}
         {{ target.schema }}
     {%- else -%}
-        {{ custom_schema_name | trim }}
+        test_{{ custom_schema_name | trim }}
     {%- endif -%}
 {%- endmacro %}

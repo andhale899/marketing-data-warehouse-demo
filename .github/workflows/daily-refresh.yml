@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 20
     env:
       GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+      RAW_DATASET: test_raw_ads
     steps:
       - uses: actions/checkout@v4
 
