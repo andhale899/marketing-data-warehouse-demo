@@ -4,7 +4,7 @@ No public ad-spend dataset exists, so this script stands in for the two ad
 platform connectors a real store would have. It reads daily revenue per
 acquisition channel from the store data, then derives campaign spend, clicks
 and impressions from fixed campaign profiles (target ROAS, CPC, CTR) with
-seeded noise. The same day always produces the same numbers.
+seeded noise, so the same sales history always produces the same ad numbers.
 
 Tables are written in each platform's own shape (cost_micros for Google,
 spend for Meta), so the dbt staging layer has real cleaning work to do.
@@ -19,7 +19,7 @@ from google.cloud import bigquery
 PROJECT = os.environ["GCP_PROJECT"]
 RAW_DATASET = os.environ.get("RAW_DATASET", "raw_ads")
 STORE = "bigquery-public-data.thelook_ecommerce"
-HISTORY_DAYS = 730
+HISTORY_DAYS = 780  # covers the 24 complete months on the trend charts
 
 # channel -> campaigns: (id, name, type/objective, share of channel, target ROAS, CPC, CTR)
 GOOGLE_CAMPAIGNS = {
@@ -42,11 +42,12 @@ META_CAMPAIGNS = {
 WEEKDAY_FACTOR = [1.00, 0.97, 0.98, 1.00, 1.06, 1.12, 1.08]  # Mon..Sun
 
 REVENUE_SQL = f"""
-select date(oi.created_at) as day, u.traffic_source as channel, sum(oi.sale_price) as revenue
+select date(o.created_at) as day, u.traffic_source as channel, sum(oi.sale_price) as revenue
 from `{STORE}.order_items` oi
+join `{STORE}.orders` o using (order_id)
 join `{STORE}.users` u on u.id = oi.user_id
 where oi.status not in ('Cancelled', 'Returned')
-  and date(oi.created_at) between date_sub(current_date(), interval {HISTORY_DAYS + 7} day)
+  and date(o.created_at) between date_sub(current_date(), interval {HISTORY_DAYS + 7} day)
                               and date_sub(current_date(), interval 1 day)
 group by 1, 2
 """

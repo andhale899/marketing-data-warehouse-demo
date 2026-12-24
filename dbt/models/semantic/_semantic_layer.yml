@@ -145,10 +145,25 @@ metrics:
       denominator: revenue
   - name: roas
     label: ROAS
-    description: Revenue divided by ad spend.
+    description: Blended ROAS, all revenue (free channels included) divided by ad spend.
     type: ratio
     type_params:
       numerator: revenue
+      denominator: ad_spend
+  - name: paid_revenue
+    label: Revenue from paid channels
+    description: Revenue from customers won through Paid Search, Display and Paid Social.
+    type: simple
+    type_params:
+      measure: revenue_total
+    filter: |
+      {{ Dimension('channel_day__is_paid_channel') }} = true
+  - name: paid_roas
+    label: Paid ROAS
+    description: Revenue from paid channels divided by ad spend.
+    type: ratio
+    type_params:
+      numerator: paid_revenue
       denominator: ad_spend
   - name: cost_per_order
     label: Cost per order

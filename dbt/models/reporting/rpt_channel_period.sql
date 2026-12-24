@@ -10,9 +10,9 @@ select
     round(safe_divide(sum(f.gross_margin), sum(f.revenue)), 4) as margin_pct,
     round(sum(f.spend), 2) as ad_spend,
     round(safe_divide(sum(f.revenue), sum(f.spend)), 2) as roas,
-    round(safe_divide(sum(f.spend), sum(f.orders)), 2) as cost_per_order,
+    round(safe_divide(nullif(sum(f.spend), 0), sum(f.orders)), 2) as cost_per_order,
     sum(f.new_customers) as new_customers,
-    round(safe_divide(sum(f.spend), sum(f.new_customers)), 2) as cost_per_new_customer
+    round(safe_divide(nullif(sum(f.spend), 0), sum(f.new_customers)), 2) as cost_per_new_customer
 from {{ ref('rpt_periods') }} p
 join {{ ref('fct_channel_daily') }} f on f.report_date between p.start_date and p.end_date
 group by 1, 2, 3

@@ -7,6 +7,12 @@ models:
         data_tests: [unique, not_null]
       - name: revenue
         data_tests: [not_null]
+  - name: stg_purchase_sessions
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: session_id
+        data_tests: [unique, not_null]
   - name: stg_customers
     columns:
       - name: customer_id

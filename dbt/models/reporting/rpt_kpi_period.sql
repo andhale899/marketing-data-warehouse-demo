@@ -9,6 +9,7 @@ with cur as (
         sum(f.orders) as orders,
         sum(f.gross_margin) as gross_margin,
         sum(f.spend) as spend,
+        sum(if(f.is_paid_channel, f.revenue, 0)) as paid_revenue,
         sum(f.new_customers) as new_customers
     from {{ ref('rpt_periods') }} p
     join {{ ref('fct_channel_daily') }} f on f.report_date between p.start_date and p.end_date
@@ -39,7 +40,9 @@ select
     round(c.gross_margin, 2) as gross_margin,
     round(safe_divide(c.gross_margin, c.revenue), 4) as margin_pct,
     round(c.spend, 2) as ad_spend,
+    -- roas is blended (all revenue / ad spend); paid_roas counts only revenue from paid channels
     round(safe_divide(c.revenue, c.spend), 2) as roas,
+    round(safe_divide(c.paid_revenue, c.spend), 2) as paid_roas,
     round(safe_divide(c.spend, c.orders), 2) as cost_per_order,
     c.new_customers,
     round(safe_divide(c.spend, c.new_customers), 2) as cost_per_new_customer,

@@ -9,6 +9,7 @@ select
     clicks,
     impressions
 from {{ source('ads', 'google_ads_campaign_stats') }}
+where segments_date <= {{ last_settled_day() }}
 
 union all
 
@@ -22,3 +23,4 @@ select
     inline_link_clicks as clicks,
     impressions
 from {{ source('ads', 'meta_ads_insights') }}
+where date_start <= {{ last_settled_day() }}

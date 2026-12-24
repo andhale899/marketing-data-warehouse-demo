@@ -14,4 +14,4 @@ select
         else 'Other'
     end as session_channel
 from {{ source('store', 'events') }}
-where date(created_at) < current_date()
+where date(created_at) <= {{ last_settled_day() }}

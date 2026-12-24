@@ -7,14 +7,14 @@ models:
       - name: period
         data_tests: [unique, not_null]
   - name: rpt_kpi_period
-    description: Headline numbers per period with ratios (AOV, margin, ROAS, cost per order) and change vs the previous period.
+    description: Headline numbers per period with ratios (AOV, margin, blended and paid ROAS, cost per order) and change vs the previous period.
     columns:
       - name: period
         data_tests: [unique, not_null]
       - name: revenue
         data_tests: [not_null]
   - name: rpt_monthly
-    description: Monthly trend of revenue, orders, margin, ad spend and ROAS.
+    description: Trend of revenue, orders, margin, ad spend and ROAS over the last 24 complete months.
     columns:
       - name: month
         data_tests: [unique, not_null]
